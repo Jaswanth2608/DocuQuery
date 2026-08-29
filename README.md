@@ -7,7 +7,8 @@ AI Document Intelligence Platform — ask questions about your documents and get
 - **Frontend:** HTML, CSS, JavaScript (Vite)
 - **Backend:** Node.js, Express
 - **Database:** PostgreSQL + pgvector (Supabase)
-- **AI:** OpenAI embeddings + GPT-4o
+- **Embeddings:** BAAI/bge-small-en-v1.5 (local, 384 dimensions)
+- **LLM:** OpenAI GPT (Phase 6)
 
 ## Getting Started
 
@@ -29,6 +30,8 @@ npm run dev
 ```
 
 Frontend runs on `http://localhost:5173`, backend on `http://localhost:3001`.
+
+> First time the backend starts, it downloads the BGE model (~130 MB). Subsequent starts use the cached model.
 
 ## Database Setup (Supabase)
 
@@ -97,6 +100,25 @@ This ensures users can only access their own files in storage.
 |--------|-----------|----------|
 | PDF | `.pdf` | 20 MB |
 | Word Document | `.docx` | 20 MB |
+
+## Vector Search Setup
+
+### Run Vector Search SQL
+
+Go to **SQL Editor** → paste contents of `docs/vector-search.sql` → **Run**.
+
+This creates the `match_document_chunks` function used for semantic search.
+
+### How It Works
+
+- **Embedding model:** `BAAI/bge-small-en-v1.5` — local, 384 dimensions, no API key needed
+- **Chunking:** ~900 chars per chunk, ~150 chars overlap
+- **Search:** Cosine similarity via pgvector `<=>` operator
+- **Pipeline:** Upload → Extract → Chunk → Embed (local BGE) → Store → Search
+
+### Migrating from Old Schema (if needed)
+
+If you previously ran the schema with `vector(1536)`, run `docs/migrate-to-bge.sql` to switch to 384 dimensions.
 
 ## Project Structure
 

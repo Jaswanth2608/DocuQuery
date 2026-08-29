@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth.js';
 import documentRoutes from './routes/documents.js';
+import chatRoutes from './routes/chat.js';
 
 const app = express();
 const PORT = parseInt(process.env.PORT, 10) || 3001;
@@ -20,6 +21,9 @@ app.use('/api/auth', authRoutes);
 
 // Document routes
 app.use('/api/documents', documentRoutes);
+
+// Chat / RAG routes
+app.use('/api/chat', chatRoutes);
 
 // Error handler
 app.use((err, req, res, next) => {
