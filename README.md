@@ -30,10 +30,19 @@ npm run dev
 
 Frontend runs on `http://localhost:5173`, backend on `http://localhost:3001`.
 
+## Database Setup (Supabase)
+
+1. Create a free project at [supabase.com](https://supabase.com)
+2. Go to **SQL Editor** in the dashboard
+3. Paste the contents of `docs/database-schema.sql`
+4. Click **Run**
+
+This creates all tables, RLS policies, indexes, and triggers.
+
 ## Project Structure
 
 ```
 client/          Vite frontend
 server/          Express API
-docs/            Architecture docs
+docs/            Architecture + schema docs
 ```
