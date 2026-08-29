@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node dev-server.js",
-    "build": "vite build",
+    "build": "node build.js",
+    "build:vite": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {

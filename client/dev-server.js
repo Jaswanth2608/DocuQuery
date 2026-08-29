@@ -22,6 +22,7 @@ const OUT   = resolve('out');
 const envVars = {
   VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL || '',
   VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY || '',
+  VITE_API_URL: process.env.VITE_API_URL || '',  // empty = use relative /api (dev proxy)
 };
 const envScript = `<script>window.__ENV__=${JSON.stringify(envVars)}</script>`;
 const PORT  = 5173;

@@ -2,6 +2,8 @@ import { Router } from 'express';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';
 import { unlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import authMiddleware from '../middleware/auth.js';
 import supabase from '../config/supabase.js';
 import { extractText } from '../services/extraction.js';
@@ -80,7 +82,7 @@ function runProcessDocument(documentId, fileType, buffer) {
 
 // Multer: temp storage, 20MB limit
 const upload = multer({
-  dest: '/tmp/docuquery-uploads',
+  dest: join(tmpdir(), 'docuquery-uploads'),
   limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = [

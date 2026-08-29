@@ -1,6 +1,9 @@
 import { supabase } from './supabase.js';
 
-const API_BASE = '/api';
+// In development, relative URLs work because esbuild dev-server proxies /api
+// In production, use the configured backend URL
+const env = (typeof window !== 'undefined' && window.__ENV__) || {};
+const API_BASE = env.VITE_API_URL ? `${env.VITE_API_URL}/api` : '/api';
 
 export async function apiFetch(path, options = {}) {
   // Get the current Supabase session token

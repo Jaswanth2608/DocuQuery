@@ -1,4 +1,5 @@
 import { pipeline, env } from '@huggingface/transformers';
+import { resolve } from 'node:path';
 
 const MODEL_ID = 'Xenova/bge-small-en-v1.5'; // ONNX export of BAAI/bge-small-en-v1.5
 const DIMENSIONS = 384;
@@ -7,6 +8,15 @@ const MAX_LENGTH = 512;
 
 // Disable telemetry
 env.DO_NOT_TRACK = true;
+
+// Configure cache directory — persist across deploys on Render
+// Falls back to library default if not set
+if (process.env.HF_CACHE_DIR) {
+  env.cacheDir = process.env.HF_CACHE_DIR;
+} else if (process.env.RENDER) {
+  // Render: use project directory for persistent caching
+  env.cacheDir = resolve(process.env.RENDER_PROJECT_DIR || '.', '.hf-cache');
+}
 
 // Model cache — loaded once, reused for all requests
 let extractor = null;
