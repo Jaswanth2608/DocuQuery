@@ -1,18 +1,25 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import authRoutes from './routes/auth.js';
+import documentRoutes from './routes/documents.js';
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = parseInt(process.env.PORT, 10) || 3001;
 
-// Middleware
 app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 
-// Health check
+// Public routes
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'DocuQuery API is running' });
 });
+
+// Auth routes
+app.use('/api/auth', authRoutes);
+
+// Document routes
+app.use('/api/documents', documentRoutes);
 
 // Error handler
 app.use((err, req, res, next) => {
