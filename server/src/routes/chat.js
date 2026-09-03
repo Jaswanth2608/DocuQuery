@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import authMiddleware from '../middleware/auth.js';
 import supabase from '../config/supabase.js';
-import { answerQuestion } from '../services/rag.js';
+import { answerQuestion, answerQuestionGlobally } from '../services/rag.js';
+import { classifyIntent, answerMetadataQuestion, answerDocumentSearchQuestion } from '../services/intentClassifier.js';
 
 const router = Router();
 router.use(authMiddleware);
@@ -12,7 +13,10 @@ const MAX_MESSAGE_LENGTH = 2000;
 
 // ── Send a message and get RAG answer ────────────────────────────
 // POST /api/chat
-// Body: { message: "...", document_id: "uuid", conversation_id?: "uuid" }
+// Body: { message: "...", document_id?: "uuid", conversation_id?: "uuid" }
+// If document_id is provided, searches that specific document.
+// If document_id is omitted, searches across ALL user's ready documents.
+// Supports three intent types: METADATA, DOCUMENT_SEARCH, CONTENT_RAG
 router.post('/', async (req, res) => {
   const { message, document_id, conversation_id } = req.body;
   const userId = req.user.id;
@@ -24,8 +28,11 @@ router.post('/', async (req, res) => {
   if (message.trim().length > MAX_MESSAGE_LENGTH) {
     return res.status(400).json({ error: `Message too long (max ${MAX_MESSAGE_LENGTH} characters)` });
   }
-  if (!document_id || typeof document_id !== 'string' || !UUID_RE.test(document_id)) {
-    return res.status(400).json({ error: 'Invalid document_id format' });
+  // document_id is now optional — if provided, must be valid UUID
+  if (document_id !== undefined && document_id !== null && document_id !== '') {
+    if (typeof document_id !== 'string' || !UUID_RE.test(document_id)) {
+      return res.status(400).json({ error: 'Invalid document_id format' });
+    }
   }
   if (conversation_id !== undefined && conversation_id !== null) {
     if (typeof conversation_id !== 'string' || !UUID_RE.test(conversation_id)) {
@@ -34,33 +41,63 @@ router.post('/', async (req, res) => {
   }
 
   try {
-    // 1. Get RAG answer (includes document ownership check)
-    const { answer, sources, timings } = await answerQuestion(
-      userId,
-      document_id,
-      message.trim()
-    );
+    // ── Intent classification ───────────────────────────────────
+    // Only classify for global queries (no document_id specified)
+    const isGlobal = !document_id || document_id === '';
+    const trimmedMessage = message.trim();
+
+    let answerResult;
+
+    if (isGlobal) {
+      const intent = classifyIntent(trimmedMessage);
+      console.log(`[Chat] Intent: ${intent} — "${trimmedMessage.substring(0, 60)}"`);
+
+      if (intent === 'METADATA') {
+        // Direct metadata answer — no LLM, no vector search
+        answerResult = await answerMetadataQuestion(userId, trimmedMessage);
+      } else if (intent === 'DOCUMENT_SEARCH') {
+        // Try filename/topic matching first
+        const searchResult = await answerDocumentSearchQuestion(userId, trimmedMessage);
+        if (!searchResult.useRAG && searchResult.answer) {
+          // Filename matching found an answer — use it directly
+          answerResult = searchResult;
+        } else {
+          // No filename match — fall back to RAG content search
+          console.log('[Chat] Document search fell back to RAG');
+          answerResult = await answerQuestionGlobally(userId, trimmedMessage);
+        }
+      } else {
+        // CONTENT_RAG — use existing hybrid RAG pipeline
+        answerResult = await answerQuestionGlobally(userId, trimmedMessage);
+      }
+    } else {
+      // Document-specific query — always use RAG
+      answerResult = await answerQuestion(userId, document_id, trimmedMessage);
+    }
+
+    const { answer, sources, timings } = answerResult;
 
     // 2. Get or create conversation
     let convId = conversation_id;
     if (!convId) {
-      // Create a new conversation for this document
-      const { data: doc } = await supabase
-        .from('documents')
-        .select('filename, user_id')
-        .eq('id', document_id)
-        .single();
-
-      // Re-verify ownership before creating conversation
-      if (!doc || doc.user_id !== userId) {
-        return res.status(403).json({ error: 'Document not found' });
+      // Create a new conversation
+      let convTitle = 'Q&A: All documents';
+      if (!isGlobal) {
+        const { data: doc } = await supabase
+          .from('documents')
+          .select('filename, user_id')
+          .eq('id', document_id)
+          .single();
+        if (doc && doc.user_id === userId) {
+          convTitle = `Q&A: ${doc.filename}`;
+        }
       }
 
       const { data: conv, error: convErr } = await supabase
         .from('conversations')
         .insert({
           user_id: userId,
-          title: `Q&A: ${doc.filename}`,
+          title: convTitle,
         })
         .select()
         .single();
@@ -85,7 +122,7 @@ router.post('/', async (req, res) => {
     await supabase.from('messages').insert({
       conversation_id: convId,
       role: 'user',
-      content: message.trim(),
+      content: trimmedMessage,
       sources: [],
     });
 

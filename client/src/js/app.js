@@ -1,25 +1,24 @@
 import { supabase } from './supabase.js';
+import { renderLanding } from './pages/landing.js';
 import { renderLogin } from './pages/login.js';
 import { renderSignup } from './pages/signup.js';
 import { renderDashboard } from './pages/dashboard.js';
 
 async function init() {
-  // Handle OAuth redirect — Supabase parses the hash on return from Google
   const { data: { session } } = await supabase.auth.getSession();
-
   if (session) {
-    // Clean the URL (remove #access_token etc.)
     if (window.location.hash) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
     navigate('dashboard');
   } else {
-    navigate('login');
+    navigate('landing');
   }
 }
 
 function navigate(page) {
   switch (page) {
+    case 'landing': renderLanding(); break;
     case 'login': renderLogin(); break;
     case 'signup': renderSignup(); break;
     case 'dashboard': renderDashboard(); break;
@@ -34,7 +33,11 @@ supabase.auth.onAuthStateChange((event, session) => {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   }
-  navigate(session ? 'dashboard' : 'login');
+  // Only navigate on actual sign-in/sign-out — NOT on token refresh.
+  // TOKEN_REFRESHED re-renders the entire page and destroys active event listeners.
+  if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'PASSWORD_RECOVERY') {
+    navigate(session ? 'dashboard' : 'login');
+  }
 });
 
 // Listen for navigation events from page components
