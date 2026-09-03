@@ -10,7 +10,7 @@ export function renderLogin() {
         <div class="auth-grid-overlay"></div>
       </div>
       <div class="auth-card">
-        <a href="/" class="auth-logo" id="auth-home-link">DocuQuery</a>
+        <a href="/" class="auth-logo" id="auth-home-link"><img src="/assets/logo-full.svg" alt="DocuQuery" class="auth-logo-img" /></a>
         <h1 class="auth-heading">Welcome back</h1>
         <p class="auth-subtext">Sign in to your document workspace</p>
 

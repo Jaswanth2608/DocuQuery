@@ -127,7 +127,7 @@ function renderShell(user, content) {
     <div class="app-layout">
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-          <span class="sidebar-logo">DocuQuery</span>
+          <img src="/assets/logo-full.svg" alt="DocuQuery" class="sidebar-logo-img" />
         </div>
         <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
           <div class="sidebar-section-label">Workspace</div>
@@ -1031,6 +1031,8 @@ export async function renderDashboard() {
   // ── Render shell ─────────────────────────────────────────────
   const user = cachedUser;
   let pageContent;
+  const pageTitles = { dashboard: 'Dashboard', chat: 'Ask AI', compare: 'Compare', review: 'Review', documents: 'Documents' };
+  document.title = `DocuQuery \u2014 ${pageTitles[currentPage] || 'DocuQuery'}`;
   if (currentPage === 'chat') pageContent = renderChatPage();
   else if (currentPage === 'compare') pageContent = renderComparePage();
   else if (currentPage === 'review') pageContent = renderReviewPage();

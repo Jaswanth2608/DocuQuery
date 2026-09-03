@@ -17,6 +17,8 @@ async function init() {
 }
 
 function navigate(page) {
+  const titles = { landing: 'DocuQuery', login: 'DocuQuery \u2014 Login', signup: 'DocuQuery \u2014 Sign Up', dashboard: 'DocuQuery' };
+  document.title = titles[page] || 'DocuQuery';
   switch (page) {
     case 'landing': renderLanding(); break;
     case 'login': renderLogin(); break;

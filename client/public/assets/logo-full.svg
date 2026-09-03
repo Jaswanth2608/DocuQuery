@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 48" fill="none">
+  <!-- Document body -->
+  <rect x="2" y="2" width="30" height="38" rx="3" fill="#19b8a6"/>
+  <!-- Document fold -->
+  <path d="M28 2h6a3 3 0 013 3v8H28V2z" fill="#14968a"/>
+  <path d="M28 2l6 6H28V2z" fill="#0d7a70" opacity="0.3"/>
+  <!-- Document lines -->
+  <rect x="8" y="14" width="18" height="2" rx="1" fill="rgba(255,255,255,0.7)"/>
+  <rect x="8" y="20" width="14" height="2" rx="1" fill="rgba(255,255,255,0.7)"/>
+  <rect x="8" y="26" width="16" height="2" rx="1" fill="rgba(255,255,255,0.7)"/>
+  <rect x="8" y="32" width="11" height="2" rx="1" fill="rgba(255,255,255,0.7)"/>
+  <!-- Magnifying glass circle -->
+  <circle cx="32" cy="32" r="8.5" stroke="white" stroke-width="2.8" fill="none"/>
+  <!-- Magnifying glass handle -->
+  <line x1="38" y1="38" x2="45" y2="45" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Wordmark -->
+  <text x="56" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.5">
+    <tspan fill="#ffffff">Docu</tspan><tspan fill="#19b8a6">Query</tspan>
+  </text>
+</svg>

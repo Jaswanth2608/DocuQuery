@@ -41,7 +41,7 @@ export function renderLanding() {
     <!-- ═══════════ NAVBAR ═══════════ -->
     <nav class="lp-nav" id="lp-nav">
       <div class="lp-container lp-nav-inner">
-        <a href="/" class="lp-brand">DocuQuery</a>
+        <a href="/" class="lp-brand"><img src="/assets/logo-full.svg" alt="DocuQuery" class="lp-brand-img" /></a>
         <div class="lp-nav-links" id="lp-nav-links">
           <a href="#features">Features</a>
           <a href="#how-it-works">How it works</a>
@@ -387,7 +387,7 @@ export function renderLanding() {
     <footer class="lp-footer">
       <div class="lp-container lp-footer-inner">
         <div class="lp-footer-brand">
-          <div class="lp-brand">DocuQuery</div>
+          <img src="/assets/logo-full.svg" alt="DocuQuery" class="lp-brand-img" />
           <p>AI-powered document intelligence.</p>
         </div>
         <div class="lp-footer-links">

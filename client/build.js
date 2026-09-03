@@ -53,5 +53,11 @@ writeFileSync(resolve(OUT, 'index.html'), html);
 mkdirSync(resolve(OUT, 'src/css'), { recursive: true });
 cpSync(resolve(__dirname, 'src/css/main.css'), resolve(OUT, 'src/css/main.css'));
 
+// Copy public assets (favicon, logo, etc.)
+const publicDir = resolve(__dirname, 'public');
+try {
+  cpSync(publicDir, OUT, { recursive: true });
+} catch { /* no public dir */ }
+
 console.log(`\n  ✅  Build complete → ${OUT}`);
 console.log(`  📦  Upload the contents of dist/ to Vercel\n`);

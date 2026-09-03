@@ -98,6 +98,19 @@ createServer(async (req, res) => {
     return;
   }
 
+  // serve public assets (favicon, logos, etc.)
+  if (url.pathname.startsWith('/assets/') || url.pathname === '/favicon.svg') {
+    try {
+      const filePath = resolve('public', url.pathname.slice(1));
+      const file = readFileSync(filePath);
+      const ext = url.pathname.split('.').pop();
+      const types = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' };
+      res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
+      res.end(file);
+    } catch { res.writeHead(404); res.end('Not found'); }
+    return;
+  }
+
   // serve index.html — inject bundled script
   if (url.pathname === '/' || url.pathname === '/index.html') {
     const html = readFileSync(resolve('index.html'), 'utf8');

@@ -270,6 +270,7 @@ input, select, textarea { font-family: inherit; }
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+.sidebar-logo-img { height: 28px; width: auto; display: block; }
 
 .sidebar-nav {
   flex: 1;
@@ -2275,6 +2276,7 @@ input, select, textarea { font-family: inherit; }
   text-decoration: none;
   margin-bottom: var(--sp-6);
 }
+.auth-logo-img { height: 36px; width: auto; display: inline-block; }
 .auth-heading {
   font-size: 1.5rem;
   font-weight: 800;
@@ -2467,6 +2469,7 @@ input, select, textarea { font-family: inherit; }
   background-clip: text;
   text-decoration: none;
 }
+.lp-brand-img { height: 28px; width: auto; display: inline-block; }
 .lp-nav-links {
   display: flex;
   gap: var(--sp-6);
